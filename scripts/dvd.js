@@ -6,6 +6,11 @@ let x_incr = 3.5;
 let y_incr = 3.5;
 let animationId = null;
 
+/* Change these if initial direction of dvd changed .
+This is based on that the dvd starts from the top left corner and goes bottom right */
+let last_bounced_edge_left = true // true if left, false if right
+let last_bounced_edge_top = true // true if top, false if bottom
+
 function init() {
 }
 
@@ -40,21 +45,29 @@ function handle_collision() {
     const win_height = document.documentElement.clientHeight; 
     const win_width = window.innerWidth;
 
-    if (dvd_left <= 0 || dvd_left + dvd_width >= win_width) {
+    if (dvd_left <= 0 && !last_bounced_edge_left) { //left
         // reverse x_incr
         x_incr = -x_incr;
         dvd.style.fill = randomColor();
+        last_bounced_edge_left = true
+    }
+    else if(dvd_left + dvd_width >= win_width && last_bounced_edge_left){ //right
+        x_incr = -x_incr;
+        dvd.style.fill = randomColor();
+        last_bounced_edge_left = false
     }
 
     // Check for top boundary
-    if (dvd_top <= 0) {
+    if (dvd_top <= 0 && !last_bounced_edge_top) { //top
         y_incr = -y_incr;
         dvd.style.fill = randomColor();
+        last_bounced_edge_top = true
     } 
     // Check for bottom boundary (using the more reliable win_height)
-    else if (dvd_top + dvd_height >= win_height) {
+    else if (dvd_top + dvd_height > win_height && last_bounced_edge_top) { // bottom
         y_incr = -y_incr;
         dvd.style.fill = randomColor();
+        last_bounced_edge_top = false
     }
 }
 
@@ -62,6 +75,7 @@ function animate() {
     handle_collision();
     dvd.style.top = `${dvd.offsetTop + y_incr}px`;
     dvd.style.left = `${dvd.offsetLeft + x_incr}px`;
+    // console.log(dvd.offsetTop, " ", dvd.offsetLeft, " ", dvd.offsetWidth, " ", dvd.offsetHeight, " ", x_incr, " ", y_incr)
 
     animationId = requestAnimationFrame(animate); // Changed: Store the ID
 }
@@ -101,4 +115,3 @@ function stopDVD() {
 window.startDVD = startDVD;
 window.stopDVD = stopDVD;
 window.dvd = dvd;
-
